@@ -19,7 +19,24 @@ Personal project, used on real deployments. Not a SaaS product — but meant for
 | **Enrich** | Pull extra API data per row (optional) |
 | **Load** | Push to Zabbix or export CSV |
 
-Deploy by copying the `static/` folder — no npm, no build step, no server-side code.
+---
+
+## Install as a Zabbix frontend module (recommended)
+
+Primary target: **Zabbix 7.0 LTS** (also works on **6.4**). Uses the logged-in UI session for API calls — no separate API token.
+
+```bash
+npm run package:module
+# → dist/zbxwizz-module-<version>.zip
+```
+
+1. Unpack and copy the `zbxwizz` folder to `/usr/share/zabbix/modules/` (or `ui/modules/` on some layouts).
+2. **Administration → General → Modules → Scan directory** → enable **ZbxWizz**.
+3. Open **Data collection → ZbxWizz**.
+
+Details: [Installation guide](docs/installation.md) (requirements, upgrade, uninstall, troubleshooting, supported versions).
+
+Standalone static deploy (copy `static/`, API token) remains supported — see the same guide.
 
 ---
 
@@ -29,7 +46,7 @@ Deploy by copying the `static/` folder — no npm, no build step, no server-side
 
 | Guide | |
 |-------|---|
-| [Installation](docs/installation.md) | Zabbix frontend setup (recommended) or local try-out |
+| [Installation](docs/installation.md) | Module install (recommended), static copy, local try-out |
 | [Getting started](docs/getting-started.md) | First import, transform, and push in 5 steps |
 | [User interface](docs/user-interface.md) | Table, filters, sheets, persistence |
 | [Import & export](docs/import-export.md) | All import sources and CSV export |
@@ -39,16 +56,13 @@ Deploy by copying the `static/` folder — no npm, no build step, no server-side
 
 ---
 
-## Quick install (Zabbix frontend)
+## Packaging
 
-```bash
-git clone https://github.com/WebwerksRo/zbxwizz.git
-sudo cp -r zbxwizz/static /usr/share/zabbix/zbxwizz
-```
-
-Open `https://your-zabbix-server/zbxwizz/` · API URL: `api_jsonrpc.php`
-
-Details: [Installation guide](docs/installation.md)
+| Command | Output |
+|---------|--------|
+| `npm run package:module` | Installable Zabbix module folder + zip under `dist/` |
+| `npm run release:package` | Standalone `static/` zip under `dist/` |
+| `npm run package:all` | Both |
 
 ---
 
@@ -60,4 +74,4 @@ Push and delete hit the **live Zabbix API** with no undo. Review previews and te
 
 ## Author
 
-**Sergiu Voicu** · [GitHub](https://github.com/WebwerksRo/zbxwizz) · [Issues](https://github.com/WebwerksRo/zbxwizz/issues)
+**Sergiu Voicu** · [GitHub](https://github.com/vsergione) · [Issues](https://github.com/vsergione/zbxwizzapp/issues)
