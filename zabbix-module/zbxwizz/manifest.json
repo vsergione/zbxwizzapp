@@ -1,0 +1,20 @@
+{
+    "manifest_version": 2.0,
+    "id": "zbxwizz",
+    "name": "ZbxWizz",
+    "namespace": "ZbxWizz",
+    "version": "1.1.0",
+    "author": "Sergiu Voicu",
+    "description": "Browser-based ETL workbench for the Zabbix API, embedded in the Zabbix UI with session authentication.",
+    "url": "https://github.com/vsergione",
+    "actions": {
+        "zbxwizz.view": {
+            "class": "ZbxwizzView",
+            "view": "zbxwizz.view",
+            "layout": "layout.htmlpage"
+        }
+    },
+    "assets": {
+        "css": ["zbxwizz.module.css"]
+    }
+}

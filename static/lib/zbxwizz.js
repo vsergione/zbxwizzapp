@@ -765,25 +765,82 @@ function load_api_url(src) {
     });
 }
 
+function get_zbxwizz_config() {
+    return (typeof window !== 'undefined' && window.ZBXWIZZ_CONFIG) ? window.ZBXWIZZ_CONFIG : {};
+}
+
+function is_module_session_mode() {
+    return get_zbxwizz_config().authMode === 'session';
+}
+
+function apply_module_connection_ui() {
+    if (!is_module_session_mode()) {
+        return;
+    }
+
+    let form = $("#zbxConfigForm")[0];
+    if (form) {
+        form.url.value = get_zbxwizz_config().apiUrl || 'api_jsonrpc.php';
+        form.token.value = '';
+        form.token.placeholder = 'Using Zabbix UI session';
+        form.token.readOnly = true;
+    }
+
+    let $body = $("#zbxConfigModal .modal-body");
+    if ($body.length && !$body.data('moduleSessionHint')) {
+        $body.data('moduleSessionHint', true).prepend(
+            $("<div class='alert alert-info mb-3'>")
+                .text('Connected via your Zabbix UI session. API calls use the logged-in user permissions.')
+        );
+    }
+}
+
 function save_zbx_config(form) {
     $("#zbxLogo").addClass("notConnected");
-    localStorage.setItem("zbxUrl", form.url.value);
-    localStorage.setItem("zbxToken", form.token.value);
+    if (!is_module_session_mode()) {
+        localStorage.setItem("zbxUrl", form.url.value);
+        localStorage.setItem("zbxToken", form.token.value);
+    }
     zbx_connect();
 }
 
 function zbx_connect() {
-    let url = localStorage.getItem("zbxUrl");
-    let token = localStorage.getItem("zbxToken");
+    let cfg = get_zbxwizz_config();
     let form = $("#zbxConfigForm")[0];
-    form.url.value = url;
-    form.token.value = token;
-    zbx = new ZBXApi(url, token);
+    let url;
+    let token;
+    let authMode;
+
+    if (cfg.authMode === 'session') {
+        url = cfg.apiUrl || 'api_jsonrpc.php';
+        token = '';
+        authMode = 'session';
+        if (form) {
+            form.url.value = url;
+            form.token.value = '';
+        }
+    }
+    else {
+        url = localStorage.getItem("zbxUrl");
+        token = localStorage.getItem("zbxToken");
+        authMode = 'token';
+        if (form) {
+            form.url.value = url;
+            form.token.value = token;
+        }
+    }
+
+    zbx = new ZBXApi(url, token, {authMode: authMode});
     overlay.show();
     zbx.get("host", {limit: 1}).then(data => {
-        if (typeof data.result !== undefined) {
+        if (data && typeof data.result !== 'undefined') {
             $("#zbxLogo").removeClass("notConnected");
         }
+        else if (data && data.error) {
+            console.error('ZbxWizz API connection failed:', data.error);
+        }
+    }).catch(err => {
+        console.error('ZbxWizz API connection error:', err);
     }).finally(() => overlay.hide());
 }
 function save_req_tpl(prefix, selectId, editor) {
@@ -882,6 +939,7 @@ function run() {
     $("#warning").remove();
 
     setTimeout(async () => {
+        apply_module_connection_ui();
         zbx_connect();
         worksheets = await WorkSheets.load('#worksheets', '#sheetSelector');
         $("#sheetSelector").sortable({
@@ -892,6 +950,10 @@ function run() {
 }
 
 $(document).ready(() => {
+    // Inside the Zabbix module, skip the disclaimer after the first acceptance in this browser.
+    if (is_module_session_mode() && localStorage.getItem("userlevel") !== "courageous") {
+        localStorage.setItem("userlevel", "courageous");
+    }
     if (localStorage.getItem("userlevel") === "courageous") {
         run();
     }

@@ -4,7 +4,7 @@ ZbxWizz is a browser-based ETL workbench for [Zabbix](https://www.zabbix.com): i
 
 It is a personal project built for real migration and bulk-update work. You compose the Zabbix API requests; the tool handles the table, batching, previews, and round trip.
 
-**Website:** [zbxwizz.app](https://zbxwizz.app) · **Source:** [GitHub](https://github.com/WebwerksRo/zbxwizz)
+**Website:** [zbxwizz.app](https://zbxwizz.app) · **Source:** [GitHub](https://github.com/vsergione/zbxwizzapp)
 
 ---
 
@@ -52,7 +52,7 @@ Typical workflow:
 
 | Guide | What you'll learn |
 |-------|-------------------|
-| [Installation](installation.md) | Local try-out, Zabbix frontend deployment, upgrades |
+| [Installation](installation.md) | Native module (7.0/6.4), static deploy, upgrades, uninstall |
 | [Getting started](getting-started.md) | Connect, import hosts, transform tags, push back |
 | [User interface](user-interface.md) | Menu bar, table layout, sheets, selection, persistence |
 | [Import & export](import-export.md) | Zabbix, CSV, JavaScript import; CSV export |
@@ -65,8 +65,9 @@ Typical workflow:
 
 ## Prerequisites
 
-- A Zabbix installation with API access
-- An API token (*Users → API tokens* in the Zabbix UI)
+- A Zabbix installation (module: **7.0 LTS** or **6.4**; standalone also works on **6.0**)
+- Module mode: logged-in Zabbix UI user (session permissions)
+- Standalone mode: an API token (*Users → API tokens*)
 - Basic familiarity with the [Zabbix API](https://www.zabbix.com/documentation/current/en/manual/api)
 - For in-app transforms: minimal JavaScript (single-line expressions)
 
@@ -75,8 +76,7 @@ Typical workflow:
 ## Quick links
 
 - [Zabbix API reference](https://www.zabbix.com/documentation/current/en/manual/api)
-- [Report issues](https://github.com/WebwerksRo/zbxwizz/issues)
-- [Discussions](https://github.com/WebwerksRo/zbxwizz/discussions)
+- [Report issues](https://github.com/vsergione/zbxwizzapp/issues)
 
 ---
 
